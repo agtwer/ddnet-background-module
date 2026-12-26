@@ -1,15 +1,3 @@
-This repository is a modified work based on DDNet (https://github.com/ddnet/ddnet).
-It is NOT original software and is NOT the official DDNet project.
-
-The MIT License below applies only to the original additions and modifications
-made by this project's author (agtwer), such as the new module source files and
-the packaging/installation scripts. It does NOT apply to the DDNet code that this
-project modifies or is derived from; those portions remain under the DDNet
-license and are copyright their respective DDNet authors and contributors.
-See THIRD-PARTY-NOTICES.md for the DDNet license text and details.
-
-------------------------------------------------------------------------
-
 MIT License
 
 Copyright (c) 2026 agtwer
