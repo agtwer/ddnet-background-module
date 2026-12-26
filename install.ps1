@@ -17,7 +17,7 @@ param(
     [string]$WorkDir = (Join-Path (Get-Location) 'myclient'),
     [string]$Source = '',
     [string]$Repo = 'https://github.com/ddnet/ddnet.git',
-    [string]$BaseCommit = '20.1',
+    [string]$BaseCommit = '20.3',
     [string]$Mirror = 'ghproxy.net',
     [switch]$MirrorOff,
     [string]$Proxy = '',
@@ -178,7 +178,7 @@ if (Test-Path (Join-Path $tree 'thirdparty-dll')) { Copy-Item (Join-Path $tree '
 Copy-Item (Join-Path $tree 'data') $dist -Recurse -Force
 Copy-Item (Join-Path $tree 'storage.cfg') $dist -Force
 @"
-DDNet 20.1 + custom background module
+DDNet + custom background module
 
 Run:  double-click DDNet.exe
 Use:  put images/videos into  %APPDATA%\DDNet\Background

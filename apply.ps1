@@ -1,6 +1,6 @@
 # ddnet-background-module - installer (Windows / PowerShell)
 #
-# Applies the custom-background feature to a DDNet source tree (supported base: DDNet official 20.1).
+# Applies the custom-background feature to a DDNet source tree (supported bases: DDNet official 20.1 - 20.3).
 #
 #   powershell -ExecutionPolicy Bypass -File apply.ps1 -Target C:\path\to\client
 #
@@ -25,16 +25,27 @@ if (-not (Test-Path $patch)) { throw "patch not found: $patch" }
 if (-not (Test-Path $Target)) { throw "target not found: $Target" }
 $Target = (Resolve-Path $Target).Path
 
+
+# --- pick the patch for this tree's version (20.2+ needs the Tooltips API fix) ---
+$verFile = Join-Path $Target 'src\game\version.h'
+$ver = ''
+if (Test-Path $verFile) {
+    $m = Select-String -Path $verFile -Pattern '#define\s+GAME_RELEASE_VERSION_INTERNAL\s+(\S+)' | Select-Object -First 1
+    if ($m) { $ver = $m.Matches[0].Groups[1].Value }
+}
+if ($ver -match '^20\.(2|2\.1|3)$') { $patch = Join-Path $moduleDir 'patch\ddnet-20.2.patch' }
+Write-Host "Detected DDNet version: $(if ($ver) { $ver } else { 'unknown' }) -> $(Split-Path -Leaf $patch)" -ForegroundColor Cyan
+if (-not (Test-Path $patch)) { throw "patch not found: $patch" }
 # --- sanity + base detection -------------------------------------------------
 $marker = Join-Path $Target 'src\game\client\components\menus.cpp'
 if (-not (Test-Path $marker)) {
     throw "'$Target' does not look like a DDNet-family client source tree (src\game\client\components\menus.cpp missing)"
 }
 $isTClient = Test-Path (Join-Path $Target 'src\engine\shared\config_variables_tclient.h')
-$base = if ($isTClient) { 'TClient / other fork' } else { 'DDNet official (20.1 is the supported base)' }
+$base = if ($isTClient) { 'TClient / other fork' } else { 'DDNet official' }
 Write-Host "Detected base: $base" -ForegroundColor Cyan
 if ($isTClient -and -not $CheckOnly) {
-    Write-Host "[i] this module ships a patch for DDNet official 20.1 only." -ForegroundColor Yellow
+    Write-Host "[i] this module ships patches for DDNet official 20.1 - 20.3." -ForegroundColor Yellow
     Write-Host "    On other bases run with -Reject to apply the parts that fit, then fix the rest by hand." -ForegroundColor Yellow
 }
 $already = Test-Path (Join-Path $Target 'src\game\client\components\custom_background.cpp')
@@ -66,12 +77,12 @@ if ($code -ne 0) {
         Write-Host ""
         Write-Host "[!] partial apply: $($rej.Count) hunk(s) rejected and written to .rej files." -ForegroundColor Yellow
         foreach ($r in $rej) { Write-Host "    $($r.FullName.Replace($Target + '\', ''))" -ForegroundColor Yellow }
-        Write-Host "    Fix them by hand using the hunk context in patch\ddnet-20.1.patch, then delete the .rej files." -ForegroundColor Yellow
+        Write-Host "    Fix them by hand using the hunk context in $patch, then delete the .rej files." -ForegroundColor Yellow
         exit 0
     }
     Write-Host ""
     Write-Host "[x] git apply failed (exit $code)." -ForegroundColor Red
-    Write-Host "    Common causes: the tree is not DDNet official 20.1, or it already" -ForegroundColor Red
+    Write-Host "    Common causes: the tree is not a supported DDNet official version (20.1 - 20.3), or it already" -ForegroundColor Red
     Write-Host "    has local modifications in the touched files. Re-run with -Reject to see which hunks clash." -ForegroundColor Red
     exit $code
 }

@@ -1,6 +1,6 @@
 # ddnet-background-module
 
-这是一个**基于 DDNet 的背景模块**：把「自定义背景（图片 / 视频动态背景）」做成可插拔的源码模块——给一份干净的 DDNet 官方 20.1 源码打一个补丁即得到完整功能，不打补丁就是原版客户端。
+这是一个**基于 DDNet 的背景模块**：把「自定义背景（图片 / 视频动态背景）」做成可插拔的源码模块——给一份干净的 DDNet 官方 20.1–20.3 源码打一个补丁即得到完整功能，不打补丁就是原版客户端。
 
 > 本模块同时也是一份**模块开发样例**（多基线补丁映射、新增源文件、FFmpeg 依赖）：字段与打包规则见 [模块开发文档](https://github.com/agtwer/ddnet-module-installer/blob/main/MODULE-DEV.md)。
 
@@ -8,7 +8,7 @@
 
 | 方式 | 做法 | 获取来源 |
 |---|---|---|
-| **A. 程序一键部署** | 用安装器选模块后一键完成：拉源码 → 打补丁 → 装 FFmpeg 8.1 → 编译 → 组装出可直接双击的客户端目录 | **ddnet-module-installer**：<https://github.com/agtwer/ddnet-module-installer>（把 `dist/background-1.2.dmod` 放进安装器的 `mods\`，或直接拖进窗口） |
+| **A. 程序一键部署** | 用安装器选模块后一键完成：拉源码 → 打补丁 → 装 FFmpeg 8.1 → 编译 → 组装出可直接双击的客户端目录 | **ddnet-module-installer**：<https://github.com/agtwer/ddnet-module-installer>（把 `dist/background-1.3.dmod` 放进安装器的 `mods\`，或直接拖进窗口） |
 | **B. 一条命令全自动** | `powershell -ExecutionPolicy Bypass -File install.ps1`（自动完成：拉源码@基线提交 → 子模块 → 打补丁 → 装 FFmpeg 8.1 → cmake 构建 → 组装 `dist\` 可直接双击的目录）。**镜像默认就开**，可换一个用 `-Mirror <host>`、关掉用 `-MirrorOff`；本机有代理就加 `-Proxy 127.0.0.1:7890`（代理同时作用于 git 与 FFmpeg 下载，也会带给子模块那 580MB） | git clone 本页：`git clone https://github.com/agtwer/ddnet-background-module` |
 
 ```powershell
@@ -28,10 +28,11 @@ install.ps1 -SkipFfmpeg -FfmpegZip C:\dl\ffmpeg.zip
 
 | 基线 | 状态 | 说明 |
 |---|---|---|
-| **DDNet 官方版 20.1** | ✅ **完整验证** | 补丁 `patch/ddnet-20.1.patch`（容器内同名）：干净套用 + 编译 0 错误 + 实机验证（选项背景深浅五档、隐藏 GUI、4K 视频按屏幕分辨率解码） |
-| **其它 DDNet 版本 / 分支** | ⚠️ **通用做法** | 耦合面只有 6 处，用 `-Reject` 半自动套用 + 按锚点手工贴（本模块只对官方 20.1 提供适配补丁） |
+| **DDNet 官方版 20.1 / 20.1.1** | ✅ | 补丁 `patch/ddnet-20.1.patch`：20.1 完整验证（干净套用 + 编译 0 错误 + 实机验证）；20.1.1 套用干净 + MinGW 编译 0 错误 |
+| **DDNet 官方版 20.2 / 20.2.1 / 20.3** | ✅ | 补丁 `patch/ddnet-20.2.patch`（20.2 起把 5 处 `GameClient()->m_Tooltips.DoToolTip` 改成 `Ui()->DoToolTip`）：套用干净 + MinGW 编译 0 错误 |
+| **其它 DDNet 版本 / 分支** | ⚠️ **通用做法** | 用 `-Reject` 半自动套用 + 按锚点手工贴（未专门适配） |
 
-**多基线补丁机制**：`module.json` 里用 `patches` 映射按「来源@版本」带对应补丁（本模块为 `{"ddnet@20.1":"patch/ddnet-20.1.patch"}`），安装器按当前选择自动取那份，日志会写明「使用 ddnet 20.1 专用补丁」。
+**多基线补丁机制**：`module.json` 的 `patches` 按「来源@版本」映射补丁（ddnet@20.1 / 20.1.1 → `patch/ddnet-20.1.patch`；ddnet@20.2 / 20.2.1 / 20.3 → `patch/ddnet-20.2.patch`），安装器按当前选择自动取那份，日志会写明「使用 ddnet 20.3 专用补丁」。
 
 ```powershell
 apply.ps1 -Target C:\path\to\ddnet-20.1 -CheckOnly   # 先看能不能干净套上（不改文件）
@@ -43,11 +44,11 @@ apply.ps1 -Target C:\path\to\ddnet-20.1 -Revert      # 卸载
 
 | 项 | 值 |
 |---|---|
-| 上游 | **ddnet/ddnet 官方版 20.1** |
-| 基线提交 | `20.1`（tag） |
+| 上游 | **ddnet/ddnet 官方版 20.1 – 20.3** |
+| 基线提交 | tag `20.1` / `20.1.1` / `20.2` / `20.2.1` / `20.3` |
 | 改动规模 | 17 个文件，+2572 / −7 行 |
 
-> **已验证**：把 20.1 的干净树取出后套上本补丁，`git apply --check` 通过、编译 0 错误并实机运行验证。
+> **已验证**：20.1 —— 干净树套 `patch/ddnet-20.1.patch`，`git apply --check` 通过、编译 0 错误并实机运行验证（MSVC）。20.1.1 / 20.2 / 20.2.1 / 20.3 —— 干净套用（fuzz=0，仅行号 offset）+ MinGW（g++ 16.2 / rust x86_64-pc-windows-gnu）编译 0 错误产出 DDNet.exe。
 > 注意 Windows 上 `git apply` 受 `core.autocrlf` 影响会把结果写成 CRLF，这是正常现象；想保持 LF 就加 `git -c core.autocrlf=false apply`。
 
 ## 安装
@@ -74,7 +75,7 @@ cd myclient && git submodule update --init --recursive
 ## 卸载
 
 ```sh
-git apply -R patch/ddnet-20.1.patch              # 或
+git apply -R patch/ddnet-20.1.patch              # 或（20.2+ 用 patch/ddnet-20.2.patch）
 git checkout -- . && git clean -fd src           # 彻底回到基线
 ```
 
@@ -88,14 +89,15 @@ git checkout -- . && git clean -fd src           # 彻底回到基线
 ```
 ddnet-background-module/
 ├─ patch/
-│   └─ ddnet-20.1.patch            DDNet 官方 20.1 的完整改动（17 个文件）
+│   ├─ ddnet-20.1.patch            DDNet 官方 20.1 / 20.1.1 的完整改动（17 个文件）
+│   └─ ddnet-20.2.patch            DDNet 官方 20.2 / 20.2.1 / 20.3 的完整改动（17 个文件，含 Tooltips API 适配）
 ├─ files/                         5 个新增源文件（手工安装 / 换用其它版本控制时用）
 │   ├─ custom_background.{h,cpp}          背景组件（解码→上传→渲染，含 4 种显示方式）
 │   ├─ wallpaper_engine.{h,cpp}           Wallpaper Engine 壁纸扫描与解析
 │   └─ menus_settings_mycustom.cpp        Background 设置页
 ├─ apply.ps1 / apply.sh           安装器（支持 -CheckOnly / --revert）
 ├─ install.ps1                    一条命令全自动（拉源码→打补丁→装 FFmpeg→编译→组装）
-├─ pack-dmod.ps1                  打包出 dist/background-1.2.dmod
+├─ pack-dmod.ps1                  打包出 dist/background-1.3.dmod
 └─ module.json                    机器可读清单（基线、补丁映射、配置项、引擎 API）
 ```
 
@@ -133,18 +135,18 @@ ddnet-background-module/
 
 # English
 
-This is a **DDNet-based background module**: it turns the custom background feature (image / video dynamic background) into a **source module** — apply one patch to a clean DDNet official 20.1 tree and you get the whole feature; skip it and you have the stock client.
+This is a **DDNet-based background module**: it turns the custom background feature (image / video dynamic background) into a **source module** — apply the matching patch to a clean DDNet official 20.1–20.3 tree and you get the whole feature; skip it and you have the stock client.
 
 ## Baselines
 
 | | |
 |---|---|
-| Upstream | **DDNet official 20.1** (`ddnet/ddnet`) |
+| Upstream | **DDNet official 20.1 – 20.3** (`ddnet/ddnet`) |
 | Size | 17 files, +2572 / −7 lines |
 
 ## Install
 
-Two ways, mirroring the Chinese section: **A** drop `dist/background-1.2.dmod` into the [ddnet-module-installer](https://github.com/agtwer/ddnet-module-installer) `mods\` folder (or drag it into the window) and install from there; **B** `git clone` this page and run `install.ps1`.
+Two ways, mirroring the Chinese section: **A** drop `dist/background-1.3.dmod` into the [ddnet-module-installer](https://github.com/agtwer/ddnet-module-installer) `mods\` folder (or drag it into the window) and install from there; **B** `git clone` this page and run `install.ps1`.
 
 ```powershell
 # Windows
@@ -166,7 +168,7 @@ Dry run: `apply.ps1 -CheckOnly` or `apply.sh . --check`.
 ## Uninstall
 
 ```sh
-git apply -R patch/ddnet-20.1.patch
+git apply -R patch/ddnet-20.1.patch   # 20.2+: patch/ddnet-20.2.patch
 # or completely: git checkout -- . && git clean -fd src
 ```
 
@@ -177,7 +179,8 @@ The FFmpeg shipped inside the `ddnet-libs` submodule is a **recorder-only build 
 ## Contents
 
 ```
-patch/ddnet-20.1.patch         full change set (17 files, apply with git apply)
+patch/ddnet-20.1.patch         20.1 / 20.1.1 change set (17 files, apply with git apply)
+patch/ddnet-20.2.patch         20.2 / 20.2.1 / 20.3 change set (17 files, includes the Tooltips API adaptation)
 files/                         the 5 added source files (manual installation / other VCS)
 apply.ps1 / apply.sh           installers (-CheckOnly / --revert supported)
 module.json                    machine-readable manifest

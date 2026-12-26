@@ -25,15 +25,14 @@ New-Item -ItemType Directory -Force -Path $stage | Out-Null
 New-Item -ItemType Directory -Force -Path (Join-Path $stage 'patch') | Out-Null
 New-Item -ItemType Directory -Force -Path (Join-Path $stage 'files') | Out-Null
 
-$meta.patch = 'patch/ddnet-20.1.patch'
-$meta.patches = [ordered]@{ 'ddnet@20.1' = 'patch/ddnet-20.1.patch' }
+# module.json 的 patch / patches 映射是唯一来源，这里不再覆盖
 $json = $meta | ConvertTo-Json -Depth 6
 [System.IO.File]::WriteAllText((Join-Path $stage 'module.json'), $json, (New-Object System.Text.UTF8Encoding($false)))
 
-# Patch: DDNet 20.1 (patch\ddnet-20.1.patch -> patch/ddnet-20.1.patch).
-$patchDdnet201 = Join-Path $root 'patch\ddnet-20.1.patch'
-if (-not (Test-Path $patchDdnet201)) { throw "missing patch (DDNet 20.1 baseline): $patchDdnet201" }
-Copy-Item $patchDdnet201 (Join-Path $stage 'patch\ddnet-20.1.patch') -Force
+# 补丁：把 patch/ 下所有 .patch 拷进容器（各版本的映射在 module.json 的 patches 里）
+Get-ChildItem (Join-Path $root 'patch') -Filter '*.patch' | ForEach-Object {
+    Copy-Item $_.FullName (Join-Path $stage ('patch\' + $_.Name)) -Force
+}
 
 # 新增源文件（手工安装用）
 Get-ChildItem (Join-Path $root 'files') -File | Copy-Item -Destination (Join-Path $stage 'files') -Force
