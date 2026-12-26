@@ -131,6 +131,14 @@ ddnet-background-module/
 
 上游一旦更新，补丁可能不再干净地套上。此时按补丁里每个 hunk 的上下文逐点重贴即可；文件级改动都在 `files/` 里有完整副本。
 
+## 许可
+
+**本项目并非原创作品**：它是**基于 DDNet 官方源码的修改版模块（衍生作品）**，通过补丁方式修改了 DDNet 的 17 个文件，并新增与 DDNet 引擎配套的模块源码；**不是 DDNet 官方项目**，也未获 DDNet 官方及贡献者的背书。被修改的 DDNet 原文件及其沿用、改写的代码，版权归 DDNet 原作者与贡献者所有，并继续按 DDNet 自身的许可分发。
+
+本项目同时也是 [ddnet-module-installer](https://github.com/agtwer/ddnet-module-installer) 的模块子项目：它是一个模块，也可以作为模块（`.dmod`）开发示例。
+
+本项目作者新增的原创部分（`files/` 中的新模块源码、`apply/install/pack` 脚本等）以 [MIT 许可](LICENSE) 发布；DDNet 的版权与许可原文、FFmpeg 依赖说明见 [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md)。
+
 ---
 
 # English
@@ -188,10 +196,11 @@ module.json                    machine-readable manifest
 
 Configuration variables are listed in the Chinese section above; background files live in the **`Background` folder inside the save directory** (Windows: `%APPDATA%\DDNet\Background`).
 
-## 许可 / License
+## License
 
-**本项目并非原创作品**：它是**基于 DDNet 官方源码的修改版模块（衍生作品）**，通过补丁方式修改了 DDNet 的 17 个文件，并新增与 DDNet 引擎配套的模块源码；**不是 DDNet 官方项目**，也未获 DDNet 官方及贡献者的背书。被修改的 DDNet 原文件及其沿用、改写的代码，版权归 DDNet 原作者与贡献者所有，并继续按 DDNet 自身的许可分发。
+**This project is NOT original work.** It is a **modified module (derivative work) based on the official DDNet source code**: the patches modify 17 DDNet source files, and new module source files are added on top of DDNet's engine APIs. It is **not an official DDNet project** and has not been endorsed by DDNet or its contributors. The modified DDNet source files, together with code retained or adapted from them, remain copyright their respective DDNet authors and contributors and are distributed under DDNet's own license.
 
-本项目同时也是 [ddnet-module-installer](https://github.com/agtwer/ddnet-module-installer) 的模块子项目，可作为模块（`.dmod`）开发示例。
+This project is also a module subproject of [ddnet-module-installer](https://github.com/agtwer/ddnet-module-installer): it is a module, and can serve as a module (`.dmod`) development example.
 
-本项目作者新增的原创部分（`files/` 中的新模块源码、`apply/install/pack` 脚本等）以 [MIT 许可](LICENSE) 发布；DDNet 的版权与许可原文、FFmpeg 依赖说明见 [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md)。
+The original parts added by this project's author (the new module source files under `files/`, and the `apply` / `install` / `pack` scripts) are released under the [MIT License](LICENSE). See [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md) for DDNet's copyright and license text and the FFmpeg dependency notice.
+
