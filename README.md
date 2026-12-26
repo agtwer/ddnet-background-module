@@ -187,3 +187,11 @@ module.json                    machine-readable manifest
 ```
 
 Configuration variables are listed in the Chinese section above; background files live in the **`Background` folder inside the save directory** (Windows: `%APPDATA%\DDNet\Background`).
+
+## 许可 / License
+
+**本项目并非原创作品**：它是**基于 DDNet 官方源码的修改版模块（衍生作品）**，通过补丁方式修改了 DDNet 的 17 个文件，并新增与 DDNet 引擎配套的模块源码；**不是 DDNet 官方项目**，也未获 DDNet 官方及贡献者的背书。被修改的 DDNet 原文件及其沿用、改写的代码，版权归 DDNet 原作者与贡献者所有，并继续按 DDNet 自身的许可分发。
+
+本项目同时也是 [ddnet-module-installer](https://github.com/agtwer/ddnet-module-installer) 的模块子项目，可作为模块（`.dmod`）开发示例。
+
+本项目作者新增的原创部分（`files/` 中的新模块源码、`apply/install/pack` 脚本等）以 [MIT 许可](LICENSE) 发布；DDNet 的版权与许可原文、FFmpeg 依赖说明见 [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md)。
